@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Lignes — TramNetwork{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4" style="color: var(--tram-primary);">
+    <i class="bi bi-diagram-3"></i> Lignes du réseau
+</h2>
+<div class="row g-4">
+    {% for ligne in lignes %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100" style="border-top: 5px solid {{ ligne.couleur }} !important;">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge-ligne" style="background:{{ ligne.couleur }}; font-size:1.1rem; padding: 6px 16px;">
+                        {{ ligne.code_ligne }}
+                    </span>
+                    <span class="badge bg-light text-dark border">{{ ligne.nb_stations }} stations</span>
+                </div>
+                <div class="small mb-1"><strong>Terminus A :</strong> {{ ligne.terminus_a }}</div>
+                <div class="small"><strong>Terminus B :</strong> {{ ligne.terminus_b }}</div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{% url 'stations:liste' %}?ligne={{ ligne.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list"></i> Voir les stations
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-info">Aucune ligne enregistrée.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

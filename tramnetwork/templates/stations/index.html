@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}TramNetwork — Accueil{% endblock %}
+{% block content %}
+{% load static %}
+
+<div class="row mb-4 align-items-center">
+    <div class="col text-center">
+        <h1 class="fw-bold" style="color: var(--tram-primary);">
+            🚊 Réseau de Tramway
+        </h1>
+        <p class="text-muted">Système de gestion des stations — vue d'ensemble du réseau</p>
+    </div>
+</div>
+
+<div class="row mb-4 align-items-center"
+     style="
+        background-image: url('{% static "images/image.png" %}');
+        background-size: cover;
+        background-position: center;
+        height: 600px;
+        border-radius: 12px;
+     ">
+            <div class="row g-3 mb-5">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 text-center h-100" style="border: 5px solid #1a237e;">
+            <div class="display-5 fw-bold text-primary">{{ stats.total_stations }}</div>
+            <div class="text-muted mt-1"><i class="bi bi-geo-alt-fill"></i> Stations</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 text-center h-100" style="border: 5px solid grey;">
+            <div class="display-5 fw-bold" style="color:#e53935;">{{ stats.total_lignes }}</div>
+            <div class="text-muted mt-1"><i class="bi bi-diagram-3"></i> Lignes actives</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 text-center h-100" style="border: 5px solid #4CAF50;">
+            <div class="display-5 fw-bold" style="color:#4CAF50;">{{ stats.stations_pmr }}</div>
+            <div class="text-muted mt-1"><i class="bi bi-person-wheelchair"></i> Stations PMR</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 text-center h-100" style="border: 5px solid #FF9800;">
+            <div class="display-5 fw-bold" style="color:#FF9800;">{{ stats.total_constructeurs }}</div>
+            <div class="text-muted mt-1"><i class="bi bi-building"></i> Constructeurs</div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<h4 class="fw-bold mb-3" style="color: var(--tram-primary);">Lignes du réseau</h4>
+<div class="row g-3">
+    {% for ligne in lignes %}
+    <div class="col-md-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge-ligne me-2" style="background:{{ ligne.couleur }};">{{ ligne.code_ligne }}</span>
+                    <span class="text-muted small">{{ ligne.nb_stations }} station{{ ligne.nb_stations|pluralize }}</span>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-arrow-left-right"></i>
+                    {{ ligne.terminus_a }} → {{ ligne.terminus_b }}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{% url 'stations:liste' %}?ligne={{ ligne.id }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-search"></i> Voir les stations
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">Aucune ligne enregistrée. <a href="/admin/">Ajouter via l'admin</a>.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-5">
+    <a href="{% url 'stations:liste' %}" class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-list-ul"></i> Voir toutes les stations
+    </a>
+</div>
+{% endblock %}

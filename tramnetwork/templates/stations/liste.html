@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Stations — TramNetwork{% endblock %}
+{% block content %}
+
+<h2 class="fw-bold mb-4" style="color: var(--tram-primary);">
+    <i class="bi bi-geo-alt"></i> Liste des Stations
+    <span class="badge bg-secondary ms-2 fs-6">{{ stations.count }}</span>
+</h2>
+
+<!-- Filtres -->
+<div class="card filter-card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Recherche</label>
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nom de la station...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Ligne</label>
+                <select name="ligne" class="form-select">
+                    <option value="">— Toutes —</option>
+                    {% for l in lignes %}
+                    <option value="{{ l.id }}" {% if ligne_id == l.id|stringformat:"s" %}selected{% endif %}>{{ l.code_ligne }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Constructeur</label>
+                <select name="constructeur" class="form-select">
+                    <option value="">— Tous —</option>
+                    {% for c in constructeurs %}
+                    <option value="{{ c.id }}" {% if constructeur_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nom_societe }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Accessibilité</label>
+                <select name="accessibilite" class="form-select">
+                    <option value="">— Toutes —</option>
+                    {% for val, label in accessibilite_choices %}
+                    <option value="{{ val }}" {% if accessibilite == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-semibold">Du</label>
+                <input type="date" name="date_debut" value="{{ date_debut }}" class="form-control">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small fw-semibold">Au</label>
+                <input type="date" name="date_fin" value="{{ date_fin }}" class="form-control">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Station</th>
+                    <th>Ligne</th>
+                    <th>Accessibilité PMR</th>
+                    <th>Correspondances</th>
+                    <th>Constructeur</th>
+                    <th>Mise en service</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for station in stations %}
+                <tr>
+                    <td class="fw-semibold">{{ station.nom }}</td>
+                    <td>
+                        <span class="badge-ligne" style="background:{{ station.ligne.couleur }};">
+                            {{ station.ligne.code_ligne }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if station.accessibilite == 'oui' %}
+                            <span class="pmr-oui">✅ Accessible</span>
+                        {% elif station.accessibilite == 'partiel' %}
+                            <span class="pmr-partiel">⚠️ Partiel</span>
+                        {% else %}
+                            <span class="pmr-non">❌ Non accessible</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% for c in station.correspondances %}
+                            {% if c == 'bus' %}<span class="badge bg-warning text-dark me-1">🚌 Bus</span>
+                            {% elif c == 'metro' %}<span class="badge bg-info text-dark me-1">🚇 Métro</span>
+                            {% elif c == 'train' %}<span class="badge bg-success me-1">🚆 Train</span>
+                            {% elif c == 'rer' %}<span class="badge bg-secondary me-1">🚊 RER</span>
+                            {% elif c == 'velo' %}<span class="badge bg-light text-dark me-1">🚲 Vélo</span>
+                            {% endif %}
+                        {% empty %}<span class="text-muted small">—</span>
+                        {% endfor %}
+                    </td>
+                    <td class="text-muted small">{{ station.constructeur.nom_societe|default:"—" }}</td>
+                    <td class="text-muted small">{{ station.date_service|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'stations:detail' station.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                        Aucune station trouvée.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

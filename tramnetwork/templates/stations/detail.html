@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ station.nom }} — TramNetwork{% endblock %}
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'stations:index' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'stations:liste' %}">Stations</a></li>
+        <li class="breadcrumb-item active">{{ station.nom }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header d-flex align-items-center gap-3 py-3"
+                 style="background: {{ station.ligne.couleur }}; color: white; border-radius: 12px 12px 0 0;">
+                <span class="display-6">🚊</span>
+                <div>
+                    <h2 class="mb-0 fw-bold">{{ station.nom }}</h2>
+                    <div class="opacity-75">Ligne {{ station.ligne.code_ligne }} — {{ station.ligne.terminus_a }} ↔ {{ station.ligne.terminus_b }}</div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <div class="small text-muted mb-1"><i class="bi bi-person-wheelchair"></i> Accessibilité PMR</div>
+                            {% if station.accessibilite == 'oui' %}
+                                <span class="fw-bold pmr-oui fs-5"> Accessible</span>
+                            {% elif station.accessibilite == 'partiel' %}
+                                <span class="fw-bold pmr-partiel fs-5"> Partiellement accessible</span>
+                            {% else %}
+                                <span class="fw-bold pmr-non fs-5"> Non accessible</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <div class="small text-muted mb-1"><i class="bi bi-calendar-check"></i> Mise en service</div>
+                            <span class="fw-bold fs-5">{{ station.date_service|date:"d MMMM Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <div class="small text-muted mb-1"><i class="bi bi-building"></i> Constructeur</div>
+                            <span class="fw-semibold">{{ station.constructeur.nom_societe|default:"Non renseigné" }}</span>
+                            {% if station.constructeur %}
+                            <div class="small text-muted">Garantie : {{ station.constructeur.garantie_infrastructure }} ans</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <div class="small text-muted mb-1"><i class="bi bi-arrow-left-right"></i> Correspondances</div>
+                            {% for c in station.correspondances %}
+                                {% if c == 'bus' %}<span class="badge bg-warning text-dark me-1 mb-1">🚌 Bus</span>
+                                {% elif c == 'metro' %}<span class="badge bg-info text-dark me-1 mb-1">🚇 Métro</span>
+                                {% elif c == 'train' %}<span class="badge bg-success me-1 mb-1">🚆 Train</span>
+                                {% elif c == 'rer' %}<span class="badge bg-secondary me-1 mb-1">🚊 RER</span>
+                                {% elif c == 'velo' %}<span class="badge bg-light text-dark border me-1 mb-1">🚲 Vélo</span>
+                                {% endif %}
+                            {% empty %}<span class="text-muted">Aucune correspondance</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3">Autres stations de la ligne {{ station.ligne.code_ligne }}</h6>
+                {% for s in station.ligne.stations.all %}
+                <a href="{% url 'stations:detail' s.pk %}"
+                   class="d-flex align-items-center text-decoration-none py-2 border-bottom {% if s.pk == station.pk %}fw-bold{% endif %}">
+                    <span class="me-2">{% if s.pk == station.pk %}📍{% else %}🔵{% endif %}</span>
+                    <span class="{% if s.pk == station.pk %}text-primary{% else %}text-dark{% endif %}">{{ s.nom }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'stations:liste' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Retour à la liste
+    </a>
+</div>
+{% endblock %}
